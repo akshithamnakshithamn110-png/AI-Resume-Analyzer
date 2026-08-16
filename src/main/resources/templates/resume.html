@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analyze Resume | ResumeAI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f6f8fc;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        nav {
+            height: 72px;
+            background: #ffffff;
+            border-bottom: 1px solid #e8ebf2;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: #3157d5;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #3157d5;
+
+            border: 1px solid #d8def1;
+
+            padding: 9px 16px;
+            border-radius: 9px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .nav-links a:hover {
+            background: #eef2ff;
+        }
+
+        /* ================= MAIN ================= */
+
+        .container {
+            width: 90%;
+            max-width: 950px;
+
+            margin: 48px auto 70px;
+        }
+
+        /* ================= HEADER ================= */
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .badge {
+            display: inline-block;
+
+            background: #e9efff;
+            color: #3157d5;
+
+            padding: 8px 16px;
+
+            border-radius: 30px;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            letter-spacing: 0.5px;
+
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .header h1 span {
+            color: #3157d5;
+        }
+
+        .header p {
+            max-width: 680px;
+            margin: auto;
+
+            color: #6f7a8e;
+
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* ================= ERROR ================= */
+
+        .error {
+            background: #fff1f2;
+            color: #be123c;
+
+            border: 1px solid #fecdd3;
+
+            padding: 14px 16px;
+
+            border-radius: 11px;
+
+            margin-bottom: 22px;
+
+            font-size: 13px;
+        }
+
+        /* ================= CARD ================= */
+
+        .card {
+            background: #ffffff;
+
+            border: 1px solid #e6eaf2;
+
+            border-radius: 20px;
+
+            padding: 35px;
+
+            box-shadow: 0 12px 40px rgba(31, 43, 70, 0.06);
+        }
+
+        /* ================= FORM ================= */
+
+        .form-group {
+            margin-bottom: 27px;
+        }
+
+        label {
+            display: block;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            color: #344054;
+
+            margin-bottom: 9px;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+
+            border: 1px solid #d8dde8;
+
+            border-radius: 11px;
+
+            padding: 13px 14px;
+
+            font-size: 13px;
+
+            color: #344054;
+
+            background: #ffffff;
+
+            outline: none;
+
+            transition: 0.2s;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select:focus,
+        textarea:focus {
+            border-color: #3157d5;
+
+            box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.10);
+        }
+
+        textarea {
+            min-height: 200px;
+
+            resize: vertical;
+
+            line-height: 1.65;
+        }
+
+        textarea::placeholder {
+            color: #9aa3b2;
+        }
+
+        /* ================= UPLOAD ================= */
+
+        .upload-box {
+            border: 2px dashed #cbd5f5;
+
+            background: #f8faff;
+
+            border-radius: 16px;
+
+            padding: 32px 25px;
+
+            text-align: center;
+
+            transition: 0.2s;
+        }
+
+        .upload-box:hover {
+            border-color: #3157d5;
+            background: #f5f7ff;
+        }
+
+        .upload-icon {
+            width: 58px;
+            height: 58px;
+
+            margin: 0 auto 13px;
+
+            border-radius: 15px;
+
+            background: #e9efff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 27px;
+        }
+
+        .upload-box h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .upload-box p {
+            color: #7a8496;
+
+            font-size: 12px;
+
+            margin-bottom: 17px;
+        }
+
+        input[type="file"] {
+            display: block;
+
+            width: 100%;
+
+            max-width: 420px;
+
+            margin: auto;
+
+            border: 1px solid #d8dde8;
+
+            border-radius: 9px;
+
+            padding: 9px;
+
+            background: white;
+
+            font-size: 12px;
+
+            color: #667085;
+        }
+
+        /* ================= BUTTON ================= */
+
+        .button {
+            width: 100%;
+
+            border: none;
+
+            background: #3157d5;
+
+            color: white;
+
+            padding: 16px;
+
+            border-radius: 11px;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            background: #2849b8;
+
+            transform: translateY(-1px);
+
+            box-shadow: 0 8px 20px rgba(49, 87, 213, 0.20);
+        }
+
+        /* ================= TIPS ================= */
+
+        .tips {
+            margin-top: 25px;
+
+            background: #172033;
+
+            color: white;
+
+            padding: 25px;
+
+            border-radius: 16px;
+        }
+
+        .tips h3 {
+            font-size: 15px;
+
+            margin-bottom: 14px;
+        }
+
+        .tips ul {
+            padding-left: 20px;
+        }
+
+        .tips li {
+            color: #c8cfdb;
+
+            margin-bottom: 9px;
+
+            line-height: 1.55;
+
+            font-size: 12px;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            background: white;
+
+            border-top: 1px solid #e8ebf2;
+
+            text-align: center;
+
+            padding: 25px;
+
+            color: #7b8495;
+
+            font-size: 12px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 650px) {
+
+            .container {
+                width: 92%;
+                margin-top: 30px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 30px;
+            }
+
+            nav {
+                padding: 0 20px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<nav>
+
+    <div class="logo">
+        ResumeAI
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">
+            Home
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="header">
+
+        <div class="badge">
+            📄 RESUME ANALYSIS
+        </div>
+
+        <h1>
+            Analyze Your <span>Resume</span>
+        </h1>
+
+        <p>
+            Upload your resume, select your target role,
+            and add the job description. ResumeAI will
+            evaluate your resume and provide personalized
+            career insights.
+        </p>
+
+    </div>
+
+
+    <!-- ================= ERROR ================= -->
+
+    <div class="error"
+         th:if="${error != null}"
+         th:text="${error}">
+
+        Something went wrong.
+
+    </div>
+
+
+    <!-- ================= MAIN CARD ================= -->
+
+    <div class="card">
+
+
+        <form action="/upload-resume"
+              method="post"
+              enctype="multipart/form-data">
+
+
+            <!-- ================= JOB ROLE ================= -->
+
+            <div class="form-group">
+
+                <label for="jobRole">
+                    Target Job Role
+                </label>
+
+                <select id="jobRole"
+                        name="jobRole"
+                        required>
+
+                    <option value="">
+                        Select the role you are targeting
+                    </option>
+
+                    <option value="Java Developer">
+                        Java Developer
+                    </option>
+
+                    <option value="Python Developer">
+                        Python Developer
+                    </option>
+
+                    <option value="Full Stack Developer">
+                        Full Stack Developer
+                    </option>
+
+                    <option value="Frontend Developer">
+                        Frontend Developer
+                    </option>
+
+                    <option value="Backend Developer">
+                        Backend Developer
+                    </option>
+
+                    <option value="Data Analyst">
+                        Data Analyst
+                    </option>
+
+                    <option value="Software Developer">
+                        Software Developer
+                    </option>
+
+                    <option value="Software Engineer">
+                        Software Engineer
+                    </option>
+
+                    <option value="Machine Learning Engineer">
+                        Machine Learning Engineer
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ================= RESUME ================= -->
+
+            <div class="form-group">
+
+                <label>
+                    Upload Your Resume
+                </label>
+
+                <div class="upload-box">
+
+                    <div class="upload-icon">
+                        📄
+                    </div>
+
+                    <h3>
+                        Drop your resume here
+                    </h3>
+
+                    <p>
+                        Upload a PDF resume for analysis
+                    </p>
+
+                    <input type="file"
+                           name="file"
+                           accept=".pdf"
+                           required>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= JOB DESCRIPTION ================= -->
+
+            <div class="form-group">
+
+                <label for="jobDescription">
+                    Job Description
+                </label>
+
+                <textarea id="jobDescription"
+                          name="jobDescription"
+                          placeholder="Paste the complete job description here...
+
+Example:
+We are looking for a Java Developer with experience in Spring Boot, REST APIs, MySQL, Git and Java..."
+                          required></textarea>
+
+            </div>
+
+
+            <!-- ================= BUTTON ================= -->
+
+            <button type="submit"
+                    class="button">
+
+                Analyze My Resume →
+
+            </button>
+
+        </form>
+
+
+        <!-- ================= TIPS ================= -->
+
+        <div class="tips">
+
+            <h3>
+                💡 Get a more accurate analysis
+            </h3>
+
+            <ul>
+
+                <li>
+                    Upload a clear, text-based PDF resume.
+                </li>
+
+                <li>
+                    Select the job role that matches the position you want.
+                </li>
+
+                <li>
+                    Paste the complete job description rather than only a few lines.
+                </li>
+
+                <li>
+                    Your ATS score, job match score, matching skills,
+                    missing skills, suggestions and career roadmap
+                    will be generated from the provided information.
+                </li>
+
+            </ul>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    © 2026 ResumeAI · AI-Powered Career Assistant
+
+</footer>
+
+
+</body>
+
+</html>

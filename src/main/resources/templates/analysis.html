@@ -1,0 +1,1124 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resume Analysis | ResumeAI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f6f8fc;
+            color: #172033;
+            line-height: 1.6;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        nav {
+            height: 72px;
+
+            background: rgba(255,255,255,.97);
+            border-bottom: 1px solid #e7ebf2;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: #3157d5;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+
+            color: #3157d5;
+
+            border: 1px solid #d9dfef;
+
+            padding: 9px 15px;
+
+            border-radius: 9px;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            transition: .2s;
+        }
+
+        .nav-links a:hover {
+            background: #eef2ff;
+        }
+
+        /* ================= CONTAINER ================= */
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+
+            margin: 50px auto 75px;
+        }
+
+        /* ================= HERO ================= */
+
+        .hero {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+
+            background: #e8f8ef;
+            color: #18794e;
+
+            padding: 7px 14px;
+
+            border-radius: 30px;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            letter-spacing: .5px;
+
+            margin-bottom: 15px;
+        }
+
+        .hero h1 {
+            font-size: 39px;
+            line-height: 1.15;
+
+            margin-bottom: 11px;
+
+            letter-spacing: -.7px;
+        }
+
+        .hero h1 span {
+            color: #3157d5;
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin: auto;
+
+            color: #6e788a;
+
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .role {
+            display: inline-flex;
+            align-items: center;
+
+            margin-top: 17px;
+
+            background: white;
+
+            border: 1px solid #e7ebf1;
+
+            padding: 9px 17px;
+
+            border-radius: 30px;
+
+            color: #707a8c;
+
+            font-size: 11px;
+            font-weight: 700;
+
+            box-shadow: 0 5px 20px rgba(30,45,80,.04);
+        }
+
+        .role span {
+            color: #3157d5;
+            margin-left: 6px;
+            font-weight: 800;
+        }
+
+        /* ================= SCORE AREA ================= */
+
+        .score-grid {
+            display: grid;
+
+            grid-template-columns: 1.1fr .9fr;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .score-card {
+            background: white;
+
+            border: 1px solid #e4e8f0;
+
+            border-radius: 20px;
+
+            padding: 30px;
+
+            box-shadow: 0 10px 35px rgba(30,45,80,.055);
+        }
+
+        .score-card-main {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .score-circle {
+            width: 145px;
+            height: 145px;
+
+            border-radius: 50%;
+
+            background: #eef2ff;
+
+            border: 10px solid #dce4ff;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+        }
+
+        .score-circle .number {
+            color: #3157d5;
+
+            font-size: 39px;
+            font-weight: 800;
+
+            line-height: 1;
+        }
+
+        .score-circle .out-of {
+            color: #8992a2;
+
+            font-size: 11px;
+
+            margin-top: 5px;
+        }
+
+        .score-content h2 {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .score-content p {
+            color: #758094;
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        .score-title {
+            color: #788296;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            letter-spacing: .8px;
+
+            margin-bottom: 8px;
+        }
+
+        .match-score {
+            font-size: 48px;
+            font-weight: 800;
+            color: #3157d5;
+            line-height: 1.1;
+        }
+
+        .match-score span {
+            color: #9ca4b3;
+            font-size: 17px;
+        }
+
+        .match-description {
+            color: #788296;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .match-bar {
+            height: 8px;
+
+            background: #edf0f5;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            margin-top: 22px;
+        }
+
+        .match-fill {
+            height: 100%;
+
+            width: 70%;
+
+            background: #3157d5;
+
+            border-radius: 20px;
+        }
+
+        /* ================= SECTION ================= */
+
+        .section {
+            background: white;
+
+            border: 1px solid #e5e9f0;
+
+            border-radius: 18px;
+
+            padding: 27px;
+
+            margin-bottom: 20px;
+
+            box-shadow: 0 7px 27px rgba(30,45,80,.04);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            gap: 20px;
+
+            margin-bottom: 19px;
+        }
+
+        .section-title h2 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .section-title p {
+            color: #7a8495;
+            font-size: 11px;
+        }
+
+        .section-count {
+            background: #f1f3f7;
+
+            color: #687286;
+
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+        /* ================= SKILLS ================= */
+
+        .skill-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .skill {
+            padding: 8px 13px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            border: 1px solid transparent;
+        }
+
+        .blue {
+            background: #edf2ff;
+            color: #3157d5;
+        }
+
+        .green {
+            background: #e9f8f0;
+            color: #18794e;
+        }
+
+        .red {
+            background: #fff0f0;
+            color: #c03939;
+        }
+
+        .empty {
+            color: #9aa3b2;
+            font-size: 12px;
+
+            padding: 8px 0;
+        }
+
+        /* ================= INSIGHT ================= */
+
+        .insight {
+            display: flex;
+            gap: 13px;
+
+            padding: 14px;
+
+            background: #f8f9fc;
+
+            border: 1px solid #edf0f5;
+
+            border-radius: 11px;
+
+            margin-bottom: 10px;
+
+            transition: .2s;
+        }
+
+        .insight:hover {
+            border-color: #d9e0f2;
+            transform: translateX(2px);
+        }
+
+        .insight-icon {
+            width: 31px;
+            height: 31px;
+
+            flex-shrink: 0;
+
+            background: #edf2ff;
+            color: #3157d5;
+
+            border-radius: 8px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 14px;
+        }
+
+        .insight-text {
+            color: #4c586c;
+
+            font-size: 12px;
+
+            line-height: 1.65;
+        }
+
+        /* ================= ROADMAP ================= */
+
+        .roadmap {
+            position: relative;
+        }
+
+        .roadmap-item {
+            display: flex;
+            gap: 14px;
+
+            position: relative;
+
+            margin-bottom: 13px;
+        }
+
+        .roadmap-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .roadmap-number {
+            width: 34px;
+            height: 34px;
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+
+            background: #3157d5;
+
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            position: relative;
+            z-index: 2;
+        }
+
+        .roadmap-item:not(:last-child) .roadmap-number::after {
+            content: "";
+
+            position: absolute;
+
+            top: 34px;
+            left: 16px;
+
+            width: 2px;
+            height: 25px;
+
+            background: #dce3f5;
+        }
+
+        .roadmap-text {
+            flex: 1;
+
+            background: #f8f9fc;
+
+            border: 1px solid #edf0f5;
+
+            border-radius: 10px;
+
+            padding: 11px 14px;
+
+            color: #4c586c;
+
+            font-size: 12px;
+
+            line-height: 1.6;
+        }
+
+        /* ================= NEXT ACTION ================= */
+
+        .next-section {
+            margin-top: 28px;
+        }
+
+        .action-grid {
+            display: grid;
+
+            grid-template-columns: repeat(2,1fr);
+
+            gap: 16px;
+        }
+
+        .action-card {
+            text-decoration: none;
+
+            background: #172033;
+
+            color: white;
+
+            padding: 23px;
+
+            border-radius: 15px;
+
+            transition: .25s;
+
+            position: relative;
+
+            overflow: hidden;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+
+            box-shadow: 0 12px 28px rgba(23,32,51,.14);
+        }
+
+        .action-card.primary-action {
+            background: #3157d5;
+        }
+
+        .action-icon {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .action-card h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .action-card p {
+            color: #cbd1dc;
+
+            font-size: 11px;
+
+            line-height: 1.6;
+        }
+
+        .primary-action p {
+            color: #dfe6ff;
+        }
+
+        .action-arrow {
+            display: block;
+
+            margin-top: 15px;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            background: white;
+
+            border-top: 1px solid #e7ebf1;
+
+            text-align: center;
+
+            padding: 25px;
+
+            color: #7a8495;
+
+            font-size: 11px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media(max-width:800px) {
+
+            .score-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-card-main {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 31px;
+            }
+        }
+
+        @media(max-width:600px) {
+
+            nav {
+                padding: 0 5%;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .container {
+                width: 92%;
+                margin-top: 35px;
+            }
+
+            .section {
+                padding: 21px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .score-circle {
+                width: 125px;
+                height: 125px;
+            }
+
+            .score-circle .number {
+                font-size: 33px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<nav>
+
+    <div class="logo">
+        ResumeAI
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/resume">
+            + New Analysis
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+
+    <!-- ================= HERO ================= -->
+
+    <section class="hero">
+
+        <div class="badge">
+            ✓ ANALYSIS COMPLETE
+        </div>
+
+        <h1>
+            Your Resume <span>Analysis</span>
+        </h1>
+
+        <p>
+            We analyzed your resume against your selected
+            role and job description. Review your performance,
+            skill match and personalized recommendations below.
+        </p>
+
+        <div class="role">
+
+            Target Role:
+
+            <span th:text="${jobRole}">
+                Software Developer
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= SCORES ================= -->
+
+    <section class="score-grid">
+
+
+        <!-- ATS SCORE -->
+
+        <div class="score-card">
+
+            <div class="score-card-main">
+
+                <div class="score-circle">
+
+                    <div class="number"
+                         th:text="${atsScore}">
+                        0
+                    </div>
+
+                    <div class="out-of">
+                        out of 100
+                    </div>
+
+                </div>
+
+
+                <div class="score-content">
+
+                    <div class="score-title">
+                        RESUME PERFORMANCE
+                    </div>
+
+                    <h2>
+                        ATS Compatibility
+                    </h2>
+
+                    <p>
+                        This score represents how well your
+                        resume is structured and aligned for
+                        Applicant Tracking Systems.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- JOB MATCH -->
+
+        <div class="score-card">
+
+            <div class="score-title">
+                JOB DESCRIPTION MATCH
+            </div>
+
+            <div class="match-score">
+
+                <span th:text="${jobMatchScore}">
+                    0
+                </span>
+
+                <span>%</span>
+
+            </div>
+
+            <div class="match-description">
+                Compatibility with your selected job requirements.
+            </div>
+
+            <div class="match-bar">
+
+                <div class="match-fill"
+                     th:style="'width:' + ${jobMatchScore} + '%'">
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= DETECTED SKILLS ================= -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <div class="section-title">
+
+                <h2>
+                    🧠 Skills Found
+                </h2>
+
+                <p>
+                    Technical skills identified in your resume.
+                </p>
+
+            </div>
+
+            <div class="section-count"
+                 th:text="${detectedSkills != null ? detectedSkills.size() : 0} + ' skills'">
+                0 skills
+            </div>
+
+        </div>
+
+
+        <div class="skill-grid"
+             th:if="${detectedSkills != null and !detectedSkills.isEmpty()}">
+
+            <span class="skill blue"
+                  th:each="skill : ${detectedSkills}"
+                  th:text="${skill}">
+                Java
+            </span>
+
+        </div>
+
+
+        <div class="empty"
+             th:if="${detectedSkills == null or detectedSkills.isEmpty()}">
+
+            No technical skills were detected from this resume.
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= MATCHING SKILLS ================= -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <div class="section-title">
+
+                <h2>
+                    🎯 Matching Skills
+                </h2>
+
+                <p>
+                    Skills appearing in both your resume and job description.
+                </p>
+
+            </div>
+
+            <div class="section-count"
+                 th:text="${matchingSkills != null ? matchingSkills.size() : 0} + ' matched'">
+                0 matched
+            </div>
+
+        </div>
+
+
+        <div class="skill-grid"
+             th:if="${matchingSkills != null and !matchingSkills.isEmpty()}">
+
+            <span class="skill green"
+                  th:each="skill : ${matchingSkills}"
+                  th:text="${skill}">
+                Java
+            </span>
+
+        </div>
+
+
+        <div class="empty"
+             th:if="${matchingSkills == null or matchingSkills.isEmpty()}">
+
+            No matching skills were found.
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= MISSING SKILLS ================= -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <div class="section-title">
+
+                <h2>
+                    ⚠️ Skills to Improve
+                </h2>
+
+                <p>
+                    Important skills from the job description
+                    that were not detected in your resume.
+                </p>
+
+            </div>
+
+            <div class="section-count"
+                 th:text="${missingSkills != null ? missingSkills.size() : 0} + ' to improve'">
+                0 to improve
+            </div>
+
+        </div>
+
+
+        <div class="skill-grid"
+             th:if="${missingSkills != null and !missingSkills.isEmpty()}">
+
+            <span class="skill red"
+                  th:each="skill : ${missingSkills}"
+                  th:text="${skill}">
+                Docker
+            </span>
+
+        </div>
+
+
+        <div class="empty"
+             th:if="${missingSkills == null or missingSkills.isEmpty()}">
+
+            Excellent! No major missing skills were detected.
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= SUGGESTIONS ================= -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <div class="section-title">
+
+                <h2>
+                    💡 Resume Improvement Suggestions
+                </h2>
+
+                <p>
+                    Practical recommendations based on your analysis.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div>
+
+            <div class="insight"
+                 th:each="suggestion : ${suggestions}">
+
+                <div class="insight-icon">
+                    ✓
+                </div>
+
+                <div class="insight-text"
+                     th:text="${suggestion}">
+                    Improve your resume.
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= CAREER ROADMAP ================= -->
+
+    <section class="section">
+
+        <div class="section-header">
+
+            <div class="section-title">
+
+                <h2>
+                    🗺️ Career Roadmap
+                </h2>
+
+                <p>
+                    Recommended learning steps for your selected role.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="roadmap">
+
+            <div class="roadmap-item"
+                 th:each="step, stat : ${careerRoadmap}">
+
+                <div class="roadmap-number"
+                     th:text="${stat.count}">
+                    1
+                </div>
+
+                <div class="roadmap-text"
+                     th:text="${step}">
+                    Learn the required skills.
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= NEXT ACTIONS ================= -->
+
+    <section class="next-section">
+
+        <div class="section">
+
+            <div class="section-header">
+
+                <div class="section-title">
+
+                    <h2>
+                        🚀 Continue Your Preparation
+                    </h2>
+
+                    <p>
+                        Your resume analysis is complete.
+                        Now take the next step.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="action-grid">
+
+
+                <a href="/interview"
+                   class="action-card primary-action">
+
+                    <div class="action-icon">
+                        🎤
+                    </div>
+
+                    <h3>
+                        Interview Coach
+                    </h3>
+
+                    <p>
+                        Practice personalized technical,
+                        project and HR questions based on
+                        your target role.
+                    </p>
+
+                    <span class="action-arrow">
+                        Start Interview Practice →
+                    </span>
+
+                </a>
+
+
+                <a href="/resume"
+                   class="action-card">
+
+                    <div class="action-icon">
+                        📄
+                    </div>
+
+                    <h3>
+                        Analyze Another Resume
+                    </h3>
+
+                    <p>
+                        Start a fresh analysis with another
+                        resume and job description.
+                    </p>
+
+                    <span class="action-arrow">
+                        New Analysis →
+                    </span>
+
+                </a>
+
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<footer>
+
+    © 2026 ResumeAI · AI-Powered Career Assistant
+
+</footer>
+
+
+</body>
+
+</html>
+```

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Interview Coach | ResumeAI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f6f8fc;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        .navbar {
+            height: 72px;
+
+            background: white;
+
+            border-bottom: 1px solid #e8ebf2;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: #3157d5;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+
+            color: #3157d5;
+
+            border: 1px solid #d8def1;
+
+            padding: 9px 14px;
+
+            border-radius: 9px;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .nav-links a:hover {
+            background: #eef2ff;
+        }
+
+        /* ================= HERO ================= */
+
+        .hero {
+            max-width: 1050px;
+
+            margin: 45px auto 25px;
+
+            padding: 0 25px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+
+            background: #e9efff;
+            color: #3157d5;
+
+            padding: 8px 15px;
+
+            border-radius: 30px;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            letter-spacing: .5px;
+
+            margin-bottom: 15px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #6f7a8e;
+
+            font-size: 14px;
+
+            line-height: 1.7;
+        }
+
+        .role {
+            color: #3157d5;
+
+            font-weight: 800;
+        }
+
+        /* ================= STATS ================= */
+
+        .stats {
+            max-width: 1050px;
+
+            margin: 25px auto;
+
+            padding: 0 25px;
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: white;
+
+            border: 1px solid #e6eaf2;
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            box-shadow: 0 7px 25px rgba(30,45,80,.045);
+        }
+
+        .stat-number {
+            font-size: 25px;
+
+            font-weight: 800;
+
+            color: #3157d5;
+        }
+
+        .stat-label {
+            margin-top: 5px;
+
+            color: #7a8496;
+
+            font-size: 12px;
+        }
+
+        /* ================= QUESTION AREA ================= */
+
+        .question-container {
+            max-width: 900px;
+
+            margin: 35px auto 70px;
+
+            padding: 0 25px;
+        }
+
+        .progress-area {
+            margin-bottom: 18px;
+        }
+
+        .progress-text {
+            display: flex;
+
+            justify-content: space-between;
+
+            color: #697386;
+
+            font-size: 12px;
+
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+
+            height: 7px;
+
+            background: #e5e8ef;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+
+            width: 0%;
+
+            background: #3157d5;
+
+            transition: width .3s ease;
+        }
+
+        /* ================= QUESTION CARD ================= */
+
+        .question-card {
+            background: white;
+
+            border: 1px solid #e5e8ef;
+
+            border-radius: 20px;
+
+            padding: 35px;
+
+            box-shadow: 0 12px 40px rgba(30,45,80,.065);
+        }
+
+        .question-number {
+            color: #3157d5;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            letter-spacing: .7px;
+
+            margin-bottom: 14px;
+        }
+
+        .category {
+            display: inline-block;
+
+            padding: 7px 12px;
+
+            background: #eef2ff;
+
+            border-radius: 20px;
+
+            color: #3157d5;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 23px;
+
+            line-height: 1.55;
+
+            font-weight: 700;
+
+            color: #172033;
+
+            margin-bottom: 25px;
+        }
+
+        /* ================= TIP ================= */
+
+        .answer {
+            display: none;
+
+            background: #f7f9fc;
+
+            border: 1px solid #e5eaf2;
+
+            border-left: 4px solid #3157d5;
+
+            padding: 18px;
+
+            border-radius: 10px;
+
+            color: #596273;
+
+            line-height: 1.7;
+
+            font-size: 13px;
+
+            margin-bottom: 24px;
+        }
+
+        .answer strong {
+            color: #172033;
+        }
+
+        /* ================= BUTTONS ================= */
+
+        .button-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+
+            cursor: pointer;
+
+            padding: 12px 20px;
+
+            border-radius: 9px;
+
+            font-size: 12px;
+
+            font-weight: 800;
+
+            transition: .2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: .4;
+
+            cursor: not-allowed;
+        }
+
+        .answer-btn {
+            background: #eef2ff;
+
+            color: #3157d5;
+        }
+
+        .previous-btn {
+            background: #eef0f4;
+
+            color: #596273;
+        }
+
+        .next-btn {
+            background: #3157d5;
+
+            color: white;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty-message {
+            text-align: center;
+
+            padding: 40px;
+
+            color: #697386;
+
+            font-size: 14px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 700px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .question {
+                font-size: 19px;
+            }
+
+            .question-card {
+                padding: 24px;
+            }
+
+            .button-row {
+                flex-wrap: wrap;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        ResumeAI
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/resume">
+            Analyze Resume
+        </a>
+
+        <a href="/interview">
+            Interview Coach
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <span class="hero-badge">
+        🎤 AI INTERVIEW COACH
+    </span>
+
+    <h1>
+        Prepare for your <span style="color:#3157d5;">Interview</span>
+    </h1>
+
+    <p>
+        Practice questions generated from your resume,
+        target role and job description.
+    </p>
+
+    <p style="margin-top:10px;">
+
+        Target Role:
+
+        <span class="role"
+              th:text="${jobRole}">
+            Software Developer
+        </span>
+
+    </p>
+
+</section>
+
+
+<!-- ================= STATS ================= -->
+
+<section class="stats">
+
+    <div class="stat-card">
+
+        <div class="stat-number"
+             th:text="${questions.size()}">
+            0
+        </div>
+
+        <div class="stat-label">
+            Personalized Questions
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-number">
+            Role-Based
+        </div>
+
+        <div class="stat-label">
+            Technical preparation
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-number">
+            Resume-Based
+        </div>
+
+        <div class="stat-label">
+            Projects & experience
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= QUESTIONS ================= -->
+
+<section class="question-container">
+
+
+    <div class="progress-area">
+
+        <div class="progress-text">
+
+            <span id="progressText">
+                Question 1
+            </span>
+
+            <span th:text="${questions.size()} + ' Questions'">
+                0 Questions
+            </span>
+
+        </div>
+
+
+        <div class="progress-bar">
+
+            <div class="progress-fill"
+                 id="progressFill">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="question-card"
+         th:if="${questions != null and !questions.isEmpty()}">
+
+
+        <div class="question-number"
+             id="questionNumber">
+
+            QUESTION 1
+
+        </div>
+
+
+        <div class="category">
+
+            Interview Preparation
+
+        </div>
+
+
+        <div class="question"
+             id="questionText">
+
+        </div>
+
+
+        <div class="answer"
+             id="answerBox">
+
+            <strong>💡 Interview Tip</strong>
+
+            <br><br>
+
+            Take a few seconds to structure your answer.
+            Start with the main concept, give a practical
+            example from your experience or project, and
+            explain the result or conclusion.
+
+        </div>
+
+
+        <div class="button-row">
+
+
+            <button
+                    class="previous-btn"
+                    id="previousBtn"
+                    onclick="previousQuestion()">
+
+                ← Previous
+
+            </button>
+
+
+            <button
+                    class="answer-btn"
+                    onclick="toggleAnswer()">
+
+                💡 Show Tip
+
+            </button>
+
+
+            <button
+                    class="next-btn"
+                    id="nextBtn"
+                    onclick="nextQuestion()">
+
+                Next →
+
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    <div class="question-card"
+         th:if="${questions == null or questions.isEmpty()}">
+
+        <div class="empty-message">
+
+            No interview questions are available.
+            Please analyze your resume again.
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+<!-- ================= QUESTION DATA ================= -->
+
+<div style="display:none;">
+
+    <div th:each="question : ${questions}"
+         class="question-data"
+         th:text="${question}">
+    </div>
+
+</div>
+
+
+<script>
+
+
+    const questionElements =
+        document.querySelectorAll(".question-data");
+
+
+    const questions =
+        Array.from(questionElements)
+            .map(element => element.textContent.trim());
+
+
+    let currentQuestion = 0;
+
+
+    function displayQuestion() {
+
+
+        if (questions.length === 0) {
+            return;
+        }
+
+
+        document.getElementById("questionNumber")
+            .textContent =
+            "QUESTION " +
+            (currentQuestion + 1);
+
+
+        document.getElementById("questionText")
+            .textContent =
+            questions[currentQuestion];
+
+
+        document.getElementById("progressText")
+            .textContent =
+            "Question " +
+            (currentQuestion + 1) +
+            " of " +
+            questions.length;
+
+
+        const progress =
+            ((currentQuestion + 1) /
+                questions.length) * 100;
+
+
+        document.getElementById("progressFill")
+            .style.width =
+            progress + "%";
+
+
+        document.getElementById("previousBtn")
+            .disabled =
+            currentQuestion === 0;
+
+
+        document.getElementById("nextBtn")
+            .disabled =
+            currentQuestion === questions.length - 1;
+
+
+        document.getElementById("answerBox")
+            .style.display = "none";
+
+    }
+
+
+    function nextQuestion() {
+
+
+        if (currentQuestion <
+            questions.length - 1) {
+
+            currentQuestion++;
+
+            displayQuestion();
+
+        }
+
+    }
+
+
+    function previousQuestion() {
+
+
+        if (currentQuestion > 0) {
+
+            currentQuestion--;
+
+            displayQuestion();
+
+        }
+
+    }
+
+
+    function toggleAnswer() {
+
+
+        const answer =
+            document.getElementById("answerBox");
+
+
+        if (answer.style.display === "none" ||
+            answer.style.display === "") {
+
+            answer.style.display = "block";
+
+        } else {
+
+            answer.style.display = "none";
+
+        }
+
+    }
+
+
+    displayQuestion();
+
+
+</script>
+
+
+</body>
+
+</html>

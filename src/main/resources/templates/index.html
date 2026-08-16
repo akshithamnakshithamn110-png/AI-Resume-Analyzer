@@ -1,0 +1,921 @@
+```html
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyzer | Smart Career Assistant</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f6f8fc;
+            color: #172033;
+            line-height: 1.6;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        nav {
+            height: 74px;
+            background: rgba(255,255,255,0.96);
+            border-bottom: 1px solid #e8ebf2;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 7%;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #3157d5;
+            letter-spacing: -0.4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #657084;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #3157d5;
+        }
+
+        .nav-button {
+            background: #3157d5;
+            color: white !important;
+            padding: 10px 17px;
+            border-radius: 9px;
+            box-shadow: 0 6px 16px rgba(49,87,213,0.18);
+        }
+
+        .nav-button:hover {
+            background: #2648b8;
+        }
+
+        /* ================= HERO ================= */
+
+        .hero {
+            max-width: 1150px;
+            width: 90%;
+            margin: 75px auto 85px;
+
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+
+            gap: 65px;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+
+            background: #eaf0ff;
+            color: #3157d5;
+
+            padding: 8px 15px;
+            border-radius: 30px;
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .4px;
+
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 54px;
+            line-height: 1.08;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #3157d5;
+        }
+
+        .hero-description {
+            color: #687387;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 650px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 13px 21px;
+            border-radius: 9px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            transition: .2s;
+        }
+
+        .primary {
+            background: #3157d5;
+            color: white;
+            box-shadow: 0 8px 20px rgba(49,87,213,0.20);
+        }
+
+        .primary:hover {
+            background: #2648b8;
+            transform: translateY(-2px);
+        }
+
+        .secondary {
+            background: white;
+            color: #4d586b;
+            border: 1px solid #dce1ea;
+        }
+
+        .secondary:hover {
+            border-color: #3157d5;
+            color: #3157d5;
+        }
+
+        /* ================= HERO DASHBOARD ================= */
+
+        .hero-card {
+            background: white;
+            border: 1px solid #e4e8f0;
+            border-radius: 22px;
+
+            padding: 27px;
+
+            box-shadow: 0 20px 55px rgba(30,45,80,.09);
+        }
+
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+        .dashboard-title {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .status {
+            background: #dcfce7;
+            color: #166534;
+
+            padding: 5px 9px;
+            border-radius: 20px;
+
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .score-box {
+            background: linear-gradient(145deg,#f4f6ff,#fafbff);
+
+            border: 1px solid #edf0f7;
+
+            padding: 25px;
+            border-radius: 17px;
+
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .score-label {
+            color: #7a8496;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            margin-bottom: 5px;
+        }
+
+        .score {
+            font-size: 50px;
+            color: #3157d5;
+            font-weight: 800;
+        }
+
+        .score span {
+            color: #a2a9b7;
+            font-size: 17px;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 11px;
+        }
+
+        .mini-card {
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #edf0f4;
+            border-radius: 12px;
+        }
+
+        .mini-number {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .mini-label {
+            color: #7a8496;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        /* ================= SECTION ================= */
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .section-heading h2 {
+            font-size: 31px;
+            letter-spacing: -.5px;
+            margin-bottom: 8px;
+        }
+
+        .section-heading p {
+            color: #707b8e;
+            font-size: 14px;
+        }
+
+        /* ================= FEATURES ================= */
+
+        .features {
+            max-width: 1150px;
+            width: 90%;
+            margin: 0 auto 85px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 18px;
+        }
+
+        .feature {
+            background: white;
+            border: 1px solid #e6eaf1;
+            padding: 26px;
+            border-radius: 17px;
+
+            box-shadow: 0 7px 25px rgba(30,45,80,.04);
+
+            transition: .25s;
+        }
+
+        .feature:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(30,45,80,.08);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #edf2ff;
+            border-radius: 12px;
+
+            font-size: 21px;
+            margin-bottom: 16px;
+        }
+
+        .feature h3 {
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .feature p {
+            color: #707b8e;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* ================= PROCESS ================= */
+
+        .process {
+            background: white;
+            border-top: 1px solid #e9ecf2;
+            border-bottom: 1px solid #e9ecf2;
+
+            padding: 70px 5%;
+        }
+
+        .process-grid {
+            max-width: 1050px;
+            margin: 0 auto;
+
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 20px;
+        }
+
+        .step {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .step-number {
+            width: 44px;
+            height: 44px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin: 0 auto 13px;
+
+            background: #3157d5;
+            color: white;
+
+            border-radius: 50%;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            box-shadow: 0 7px 16px rgba(49,87,213,.18);
+        }
+
+        .step h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .step p {
+            color: #707b8e;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* ================= CTA ================= */
+
+        .cta {
+            width: 90%;
+            max-width: 1050px;
+
+            margin: 70px auto;
+
+            background: #172033;
+            color: white;
+
+            border-radius: 22px;
+
+            padding: 52px 30px;
+
+            text-align: center;
+
+            box-shadow: 0 15px 40px rgba(23,32,51,.12);
+        }
+
+        .cta h2 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .cta p {
+            color: #c5cad4;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            background: white;
+            border-top: 1px solid #e8ebf0;
+
+            text-align: center;
+
+            padding: 25px;
+
+            color: #7a8496;
+            font-size: 12px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media(max-width:900px) {
+
+            .hero {
+                grid-template-columns: 1fr;
+                margin-top: 50px;
+            }
+
+            .hero h1 {
+                font-size: 43px;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+
+            .process-grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+        }
+
+        @media(max-width:600px) {
+
+            nav {
+                padding: 0 5%;
+            }
+
+            .nav-links a:not(.nav-button) {
+                display: none;
+            }
+
+            .hero {
+                width: 92%;
+                margin-top: 40px;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                text-align: center;
+            }
+
+            .feature-grid,
+            .process-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta {
+                padding: 38px 20px;
+            }
+
+            .cta h2 {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ================= NAVBAR ================= -->
+
+<nav>
+
+    <div class="logo">
+        AI Resume Analyzer
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/resume" class="nav-button">
+            Analyze Resume
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div>
+
+        <div class="badge">
+            ✨ AI-POWERED CAREER ASSISTANT
+        </div>
+
+        <h1>
+            Turn Your Resume Into
+            <span>Career Opportunities.</span>
+        </h1>
+
+        <p class="hero-description">
+            Analyze your resume against your target job,
+            discover your ATS score, identify matching and
+            missing skills, improve your resume and prepare
+            for role-specific interviews.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="/resume" class="btn primary">
+                Analyze My Resume →
+            </a>
+
+            <a href="#features" class="btn secondary">
+                Explore Features
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= DASHBOARD PREVIEW ================= -->
+
+    <div class="hero-card">
+
+        <div class="dashboard-top">
+
+            <div class="dashboard-title">
+                Resume Analysis
+            </div>
+
+            <div class="status">
+                ANALYSIS COMPLETE
+            </div>
+
+        </div>
+
+
+        <div class="score-box">
+
+            <div class="score-label">
+                ATS COMPATIBILITY SCORE
+            </div>
+
+            <div class="score">
+                87<span>/100</span>
+            </div>
+
+        </div>
+
+
+        <div class="mini-grid">
+
+            <div class="mini-card">
+
+                <div class="mini-number">
+                    12
+                </div>
+
+                <div class="mini-label">
+                    Skills Found
+                </div>
+
+            </div>
+
+
+            <div class="mini-card">
+
+                <div class="mini-number">
+                    8
+                </div>
+
+                <div class="mini-label">
+                    Matching Skills
+                </div>
+
+            </div>
+
+
+            <div class="mini-card">
+
+                <div class="mini-number">
+                    4
+                </div>
+
+                <div class="mini-label">
+                    Skills to Improve
+                </div>
+
+            </div>
+
+
+            <div class="mini-card">
+
+                <div class="mini-number">
+                    ✓
+                </div>
+
+                <div class="mini-label">
+                    Career Roadmap
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FEATURES ================= -->
+
+<section class="features" id="features">
+
+    <div class="section-heading">
+
+        <h2>
+            Everything You Need to Get Job-Ready
+        </h2>
+
+        <p>
+            Analyze your resume and prepare for your target
+            role from one professional platform.
+        </p>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                📊
+            </div>
+
+            <h3>
+                ATS Score
+            </h3>
+
+            <p>
+                Measure how compatible your resume is with
+                Applicant Tracking System requirements.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                🧠
+            </div>
+
+            <h3>
+                Skill Detection
+            </h3>
+
+            <p>
+                Automatically identify technical skills
+                present in your uploaded resume.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                🎯
+            </div>
+
+            <h3>
+                Job Matching
+            </h3>
+
+            <p>
+                Compare your resume skills against the
+                requirements of your selected job.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                ⚠️
+            </div>
+
+            <h3>
+                Missing Skills
+            </h3>
+
+            <p>
+                Identify important skills required by the
+                job that are missing from your resume.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                💡
+            </div>
+
+            <h3>
+                Resume Suggestions
+            </h3>
+
+            <p>
+                Receive practical recommendations for
+                improving your resume content.
+            </p>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                🎤
+            </div>
+
+            <h3>
+                Interview Coach
+            </h3>
+
+            <p>
+                Practice role-based, job-description-based
+                and resume-based interview questions.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= PROCESS ================= -->
+
+<section class="process">
+
+    <div class="section-heading">
+
+        <h2>
+            How ResumeAI Works
+        </h2>
+
+        <p>
+            A simple four-step journey from resume upload
+            to interview preparation.
+        </p>
+
+    </div>
+
+
+    <div class="process-grid">
+
+
+        <div class="step">
+
+            <div class="step-number">
+                1
+            </div>
+
+            <h3>
+                Upload Resume
+            </h3>
+
+            <p>
+                Upload your resume as a PDF file.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                2
+            </div>
+
+            <h3>
+                Choose Target Role
+            </h3>
+
+            <p>
+                Select the role you want to apply for.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                3
+            </div>
+
+            <h3>
+                Analyze
+            </h3>
+
+            <p>
+                Get ATS score, skills, job matching
+                and personalized suggestions.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                4
+            </div>
+
+            <h3>
+                Prepare
+            </h3>
+
+            <p>
+                Practice personalized interview
+                questions for your target role.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CTA ================= -->
+
+<section class="cta">
+
+    <h2>
+        Ready to Make Your Resume Stronger?
+    </h2>
+
+    <p>
+        Analyze your resume and discover what you
+        should improve for your target career.
+    </p>
+
+    <a href="/resume" class="btn primary">
+        Start Resume Analysis →
+    </a>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    © 2026 AI Resume Analyzer
+    |
+    AI-Powered Career Assistant
+
+</footer>
+
+
+</body>
+
+</html>
+```
